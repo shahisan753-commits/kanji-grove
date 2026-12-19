@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>Kanji Grove — JLPT N2 study</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+JP:wght@400;500;600;700&display=swap');
+
+    :root {
+      color-scheme: light;
+      --paper: #f6f4ee;
+      --white: #fffefa;
+      --ink: #202820;
+      --muted: #85897e;
+      --line: #e8e7dd;
+      --green: #2f634b;
+      --green-soft: #eaf1e9;
+      --orange: #e98f62;
+      --serif: "DM Serif Display", Georgia, serif;
+      --sans: "DM Sans", sans-serif;
+      --jp: "Noto Serif JP", serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 14px/1.5 var(--sans);
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app { max-width: 1440px; min-height: 100vh; margin: auto; }
+    .topbar {
+      height: 82px;
+      padding: 0 6.1%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      color: white;
+      background: var(--green);
+      border-radius: 12px 12px 12px 4px;
+      font: 20px var(--jp);
+    }
+    .brand-name { font: 21px var(--serif); letter-spacing: -.3px; }
+    .brand-name span { color: var(--green); }
+    .level-pill, .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,254,250,.7);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .level-pill { color: var(--green); }
+    .top-right { display: flex; gap: 10px; align-items: center; }
+    .streak-pill { color: #77796d; }
+    .streak-pill b { color: var(--ink); }
+    main { padding: 55px 6.1% 70px; }
+    .intro { margin-bottom: 34px; }
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font: 40px/1.15 var(--serif); letter-spacing: -.7px; }
+    .subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+    .deck-switch { display: flex; flex-wrap: wrap; gap: 7px; margin: 25px 0 18px; }
+    .deck-tab {
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,254,250,.7);
+      color: #777d73;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .deck-tab.active { border-color: var(--green); background: var(--green); color: white; }
+    .deck-tab span { margin-left: 5px; font-size: 10px; opacity: .8; }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(310px, .85fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .study-panel, .list-panel {
+      min-width: 0;
+      background: var(--white);
+      border: 1px solid #eeece4;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px rgba(37,47,37,.035);
+    }
+    .study-panel { padding: 25px 28px 23px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; }
+    .section-label {
+      color: #85897e;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.45px;
+      text-transform: uppercase;
+    }
+    .counter { color: var(--muted); font-size: 12px; }
+    .counter strong { color: var(--ink); }
+    .progress-track { height: 4px; margin: 14px 0 21px; overflow: hidden; background: #eeeee7; border-radius: 5px; }
+    .progress-fill { width: 0; height: 100%; background: var(--green); border-radius: inherit; transition: width .25s ease; }
+    .flashcard {
+      position: relative;
+      display: flex;
+      min-height: 342px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      overflow: hidden;
+      border: 1px solid #e9eee6;
+      border-radius: 14px;
+      background:
+        radial-gradient(ellipse at 50% 43%, rgba(233,241,231,.78), transparent 49%),
+        #fbfcf8;
+      cursor: pointer;
+      text-align: center;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .flashcard:hover { transform: translateY(-2px); }
+    .flashcard::before, .flashcard::after {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border: 1px solid rgba(47,99,75,.08);
+      border-radius: 50%;
+      content: "";
+    }
+    .flashcard::before { top: -47px; right: -25px; }
+    .flashcard::after { bottom: -55px; left: -20px; }
+    .card-tag {
+      position: absolute;
+      top: 20px;
+      left: 21px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: #f0f3eb;
+      color: var(--green);
+    }
+    .corner-kanji {
+      font: 20px/1 var(--jp);
+      font-weight: 600;
+    }
+    .card-chapter {
+      font: 700 9px/1 var(--sans);
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+    .speaker {
+      position: absolute;
+      top: 16px;
+      right: 17px;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--green);
+      cursor: pointer;
+    }
+    .speaker:hover { background: var(--green-soft); }
+    .kanji {
+      margin: 0;
+      font: 84px/.98 var(--jp);
+      font-weight: 500;
+      letter-spacing: 4px;
+    }
+    .reading { min-height: 27px; margin: 16px 0 0; color: #75796f; font: 16px var(--jp); }
+    .meaning {
+      min-height: 29px;
+      margin: 18px 0 0;
+      color: var(--green);
+      font: 23px var(--serif);
+    }
+    .bangla-meaning { min-height: 24px; margin: 5px 0 0; color: #5e695d; font: 16px "Noto Sans Bengali", sans-serif; }
+    .example-block {
+      display: flex;
+      max-width: 470px;
+      flex-direction: column;
+      gap: 3px;
+      margin: 12px 0 0;
+      padding-top: 10px;
+      border-top: 1px solid rgba(47,99,75,.12);
+    }
+    .example-label { color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .example-japanese { color: #51594f; font: 15px var(--jp); }
+    .example-reading { color: #85897e; font: 11px var(--jp); }
+    .example-english { color: #888b81; font-size: 11px; }
+    .example-bangla { color: #5e695d; font: 13px "Noto Sans Bengali", sans-serif; }
+    .main-kanji-readings { margin: 8px 0 0; color: #75796f; font-size: 11px; }
+    .hint { margin: 15px 0 0; color: #a4a69e; font-size: 10px; }
+    .flashcard.answer-hidden .meaning, .flashcard.answer-hidden .bangla-meaning, .flashcard.answer-hidden .main-kanji-readings { visibility: hidden; }
+    .kanji-card.answer-hidden .reading, .kanji-card.answer-hidden .example-block { visibility: hidden; }
+    .frequency-card.answer-hidden .reading { visibility: hidden; }
+    .frequency-card.answer-hidden .example-block { visibility: hidden; }
+    .frequency-card .main-kanji-readings { display: none; }
+    .frequency-card .corner-kanji { display: none; }
+    .card-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+    .button-group { display: flex; gap: 9px; }
+    .btn {
+      min-height: 42px;
+      padding: 0 17px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--white);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background .16s ease, transform .16s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: #f7f8f3; }
+    .btn:focus-visible, .speaker:focus-visible, input:focus-visible, .tab:focus-visible { outline: 3px solid #bdd4c4; outline-offset: 2px; }
+    .btn-primary { border-color: var(--green); background: var(--green); color: white; }
+    .btn-primary:hover { background: #244f3b; }
+    .btn-quiet { color: #686e64; }
+    .control-hint { color: #a0a297; font-size: 10px; }
+    .control-hint kbd { padding: 2px 5px; border: 1px solid #e8e8e0; border-radius: 4px; background: #fafaf7; font: 10px var(--sans); }
+    .chapter-exam { margin-top: 25px; padding: 20px; border: 1px solid #e8eee5; border-radius: 12px; background: #fafbf7; }
+    .exam-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .exam-kicker { margin: 0 0 3px; color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+    .exam-title { margin: 0; font: 20px var(--serif); }
+    .exam-count { color: var(--muted); font-size: 10px; text-align: right; }
+    .exam-description { margin: 10px 0 14px; color: #85897e; font-size: 11px; }
+    .exam-start { margin-top: 3px; }
+    .exam-question { padding: 15px; border: 1px solid var(--line); border-radius: 9px; background: var(--white); text-align: center; }
+    .exam-question-number { margin: 0 0 5px; color: var(--muted); font-size: 10px; }
+    .exam-word { margin: 0; color: var(--ink); font: 36px/1.2 var(--jp); }
+    .exam-prompt { margin: 5px 0 0; color: #777d73; font-size: 11px; }
+    .exam-options { display: grid; gap: 8px; margin-top: 12px; }
+    .exam-option { display: flex; min-height: 48px; flex-direction: column; justify-content: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); cursor: pointer; text-align: left; }
+    .exam-option:hover:not(:disabled) { border-color: #b6cbbb; background: #f7faf6; }
+    .exam-option:disabled { cursor: default; opacity: 1; }
+    .exam-option.correct { border-color: #8eb69a; background: #edf5ed; }
+    .exam-option.incorrect { border-color: #e6b6a3; background: #fff3ee; }
+    .exam-option-reading { color: var(--ink); font: 15px var(--jp); }
+    .exam-feedback { min-height: 19px; margin: 10px 0 6px; color: var(--green); font-size: 11px; font-weight: 600; }
+    .exam-feedback.incorrect { color: #a45436; }
+    .exam-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .exam-result { padding: 18px 10px 5px; text-align: center; }
+    .exam-score { margin: 0; color: var(--green); font: 28px var(--serif); }
+    .exam-result-copy { margin: 4px 0 14px; color: #777d73; font-size: 11px; }
+    .chapter-exam button:focus-visible { outline: 3px solid #bdd4c4; outline-offset: 2px; }
+
+    .list-panel { padding: 23px 20px 17px; }
+    .list-title-row { display: flex; align-items: center; justify-content: space-between; }
+    .list-title { margin: 0; font: 21px var(--serif); }
+    .total-count { color: var(--muted); font-size: 11px; }
+    .search-wrap { position: relative; margin: 17px 0 13px; }
+    .search-icon { position: absolute; top: 10px; left: 12px; color: #95998f; }
+    .search {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px 0 35px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fcfcf9;
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .search::placeholder { color: #a3a59d; }
+    .chapter-picker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 12px;
+      color: #85897e;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .chapter-picker[hidden] { display: none; }
+    .chapter-select {
+      max-width: 190px;
+      height: 34px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fcfcf9;
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .tabs { display: flex; gap: 5px; padding-bottom: 12px; border-bottom: 1px solid #f0efe9; }
+    .tab {
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #85897e;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tab.active { background: var(--green-soft); color: var(--green); }
+    .word-list { max-height: 364px; overflow: auto; scrollbar-color: #d7ddd4 transparent; scrollbar-width: thin; }
+    .word-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(39px, auto) minmax(0,1fr) max-content auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 4px;
+      border: 0;
+      border-bottom: 1px solid #f1f0eb;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+    }
+    .word-row.frequency-row { grid-template-columns: minmax(39px, auto) minmax(0,1fr) auto; }
+    .word-row:hover { background: #fafbf7; }
+    .word-glyph { color: #283c2e; font: 19px var(--jp); text-align: center; white-space: nowrap; }
+    .word-detail { min-width: 0; }
+    .word-reading { display: block; overflow: hidden; color: #454d44; font: 12px var(--jp); text-overflow: ellipsis; white-space: nowrap; }
+    .word-meaning { display: block; overflow: hidden; margin-top: 2px; color: #92958b; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .learned-check { color: var(--green); font-size: 12px; }
+    .word-main-kanji {
+      display: grid;
+      min-width: 25px;
+      height: 25px;
+      place-items: center;
+      padding: 0 4px;
+      border-radius: 6px;
+      background: #f0f3eb;
+      color: var(--green);
+      font: 16px var(--jp);
+      white-space: nowrap;
+    }
+    .empty-state { padding: 32px 10px; color: #85897e; font-size: 12px; text-align: center; }
+    .footer-note { display: flex; align-items: center; gap: 8px; margin: 17px 0 0; color: #91958b; font-size: 10px; }
+    .footer-note span { color: var(--green); }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 3;
+      padding: 11px 16px;
+      transform: translateY(12px);
+      border-radius: 9px;
+      background: #263d2f;
+      box-shadow: 0 8px 24px rgba(20,35,24,.2);
+      color: white;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) {
+      main { padding: 42px 5% 55px; }
+      .topbar { padding: 0 5%; }
+      .dashboard { grid-template-columns: 1fr; }
+      .word-list { max-height: 320px; }
+    }
+    @media (max-width: 520px) {
+      .topbar { height: 70px; }
+      .brand-name { font-size: 19px; }
+      .level-pill { display: none; }
+      main { padding: 35px 17px 40px; }
+      h1 { font-size: 34px; }
+      .subtitle { max-width: 300px; font-size: 13px; }
+      .study-panel { padding: 19px 15px 16px; }
+      .flashcard { min-height: 315px; padding: 26px 15px; }
+      .kanji { font-size: clamp(42px, 14vw, 64px); letter-spacing: 2px; }
+      .card-controls { align-items: flex-start; gap: 12px; flex-direction: column-reverse; }
+      .button-group { width: 100%; }
+      .button-group .btn { flex: 1; }
+      .control-hint { align-self: flex-end; }
+      .list-panel { padding: 19px 15px 15px; }
+      .streak-pill { padding: 7px 10px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Kanji Grove home">
+        <div class="brand-mark" aria-hidden="true">木</div>
+        <div class="brand-name">kanji <span>grove</span></div>
+      </div>
+      <div class="top-right">
+        <span class="level-pill"><span aria-hidden="true">✦</span> JLPT N2</span>
+        <span class="streak-pill"><span aria-hidden="true">☀</span> <b id="learned-count">0</b> words learned</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow">A little practice, every day</p>
+        <h1>Grow your kanji.</h1>
+        <p class="subtitle">Study JLPT N2 vocabulary with flashcards and example sentences.</p>
+      </section>
+
+      <div class="deck-switch" role="tablist" aria-label="Choose a vocabulary section">
+        <button class="deck-tab active" type="button" role="tab" aria-selected="true" data-deck="kanji">Vocabulary by kanji <span>464</span></button>
+        <button class="deck-tab" type="button" role="tab" aria-selected="false" data-deck="frequency">N2 vocabulary <span>300</span></button>
+      </div>
+
+      <div class="dashboard">
+        <section class="study-panel" aria-label="JLPT N2 vocabulary flashcards">
+          <div class="panel-head">
+            <span class="section-label" id="study-set-title">Vocabulary by kanji</span>
+            <span class="counter"><strong id="card-position">1</strong> <span id="counter-total">/ 464</span></span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Deck progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <div class="flashcard kanji-card answer-hidden" id="flashcard" role="button" tabindex="0" aria-label="Flashcard. Activate to reveal the answer.">
+            <span class="card-tag" id="card-tag">
+              <span class="corner-kanji" id="card-main-kanji" lang="ja">党</span>
+              <span class="card-chapter" id="card-chapter">Chapter 01</span>
+            </span>
+            <button class="speaker" id="speak-button" type="button" aria-label="Hear Japanese word" title="Hear pronunciation">◖))</button>
+            <p class="kanji" id="card-word" lang="ja">政党</p>
+            <p class="reading" id="card-reading" lang="ja">せいとう</p>
+            <p class="meaning" id="card-meaning">(member of) political party</p>
+            <p class="bangla-meaning" id="card-bangla" lang="bn">রাজনৈতিক দলের সদস্য</p>
+            <p class="main-kanji-readings" id="card-main-kanji-readings">党 · On'yomi: トウ · Kun'yomi: なかま</p>
+            <div class="example-block" aria-label="Example sentence">
+              <span class="example-label">Example sentence</span>
+              <span class="example-japanese" id="card-example" lang="ja">政党に投票しました。</span>
+              <span class="example-reading" id="card-example-reading" lang="ja">せいとうにとうひょうしました。</span>
+              <span class="example-english" id="card-example-english">I voted for a political party.</span>
+              <span class="example-bangla" id="card-example-bangla" lang="bn">আমি একটি রাজনৈতিক দলকে ভোট দিয়েছি।</span>
+            </div>
+            <p class="hint" id="card-hint">Tap the card to reveal the answer</p>
+          </div>
+
+          <div class="card-controls">
+            <div class="button-group">
+              <button class="btn btn-quiet" id="previous-button" type="button" aria-label="Previous card">← Previous</button>
+              <button class="btn btn-primary" id="got-it-button" type="button">Got it ✓</button>
+              <button class="btn btn-quiet" id="next-button" type="button">Next →</button>
+            </div>
+            <span class="control-hint"><kbd>←</kbd> <kbd>→</kbd> navigate&nbsp; · &nbsp;<kbd>Space</kbd> reveal</span>
+          </div>
+
+          <section class="chapter-exam" aria-labelledby="exam-title">
+            <div class="exam-heading">
+              <div>
+                <p class="exam-kicker">Chapter challenge</p>
+                <h2 class="exam-title" id="exam-title">Random exam</h2>
+              </div>
+              <span class="exam-count" id="exam-chapter-count">Select a chapter</span>
+            </div>
+            <p class="exam-description" id="exam-description">Choose a chapter to take its exam. Every word appears once in a shuffled order.</p>
+            <div id="chapter-exam-content" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <aside class="list-panel" id="list-panel" aria-label="JLPT N2 vocabulary by kanji">
+          <div class="list-title-row">
+            <h2 class="list-title" id="list-title">Vocabulary garden</h2>
+            <span class="total-count" id="list-count">464 words</span>
+          </div>
+          <label class="search-wrap">
+            <span class="sr-only">Search vocabulary</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input class="search" id="search-input" type="search" placeholder="Search words, kanji, or meanings…" autocomplete="off">
+          </label>
+          <label class="chapter-picker" id="chapter-picker">
+            <span>Study by chapter</span>
+            <select class="chapter-select" id="chapter-select">
+              <option value="all">All chapters</option>
+            </select>
+          </label>
+          <div class="tabs" role="tablist" aria-label="Filter vocabulary">
+            <button class="tab active" type="button" role="tab" aria-selected="true" data-filter="all">All words</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-filter="new">To learn</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-filter="learned">Learned</button>
+          </div>
+          <div class="word-list" id="word-list" role="list"></div>
+          <p class="footer-note"><span aria-hidden="true">✿</span> Your progress is saved on this device.</p>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="kanji-data.js"></script>
+  <script>
+    const baseKanji = KANJI_BASE_DATA.trim().split(/\r?\n/).map((row, index) => {
+      const [kanji, , on, kun] = row.split("|");
+      return { kanji, on, kun, chapter: Math.floor(index / 25) + 1 };
+    });
+    const kanjiByCharacter = new Map(baseKanji.map((item) => [item.kanji, item]));
+    const kanjiCards = window.KANJI_WORDS.map((item, index) => {
+      const mainKanjis = [...new Set(Array.from(item.n2Kanji).filter((character) => kanjiByCharacter.has(character)))];
+      const mainKanji = mainKanjis[0];
+      const mainDetails = kanjiByCharacter.get(mainKanji);
+      const mainKanjiReadings = mainKanjis.map((character) => {
+        const details = kanjiByCharacter.get(character);
+        return `${character} — On'yomi ${details.on || "—"} · Kun'yomi ${details.kun || "—"}`;
+      }).join(" | ");
+      return {
+        ...item,
+        id: `word-${index}`,
+        kanji: mainKanjis.join(""),
+        mainKanjiReadings,
+        chapter: mainDetails.chapter,
+        sourceIndex: index
+      };
+    }).sort((a, b) => a.chapter - b.chapter || a.sourceIndex - b.sourceIndex);
+    const frequencyCards = window.KANJI_FREQUENCY_WORDS.map((item, index) => ({
+      ...item,
+      id: `frequency-${index}`,
+      chapter: Math.floor((item.rank - 1) / 15) + 1
+    }));
+    const kanjiStorageKey = "kanji-grove-curated-vocabulary-learned-v1";
+    const frequencyStorageKey = "kanji-grove-frequency-vocabulary-learned-v1";
+    function loadLearned(key, deck) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || "[]");
+        return new Set(Array.isArray(saved) ? saved.filter((id) => deck.some((item) => item.id === id)) : []);
+      } catch (error) {
+        console.warn("Could not load saved study progress.", error);
+        return new Set();
+      }
+    }
+    const learnedSets = {
+      kanji: loadLearned(kanjiStorageKey, kanjiCards),
+      frequency: loadLearned(frequencyStorageKey, frequencyCards)
+    };
+    let studyMode = "kanji";
+    let cards = kanjiCards;
+    let learned = learnedSets.kanji;
+    let currentIndex = 0;
+    let filter = "all";
+    let query = "";
+    let chapterFilter = "all";
+    let answerRevealed = false;
+    let examQuestions = [];
+    let examQuestionIndex = 0;
+    let examScore = 0;
+    let examAnswered = false;
+    let examComplete = false;
+    let toastTimer;
+    const $ = (id) => document.getElementById(id);
+    const card = $("flashcard");
+
+    function studyDeck() {
+      return chapterFilter === "all"
+        ? cards
+        : cards.filter((item) => item.chapter === Number(chapterFilter));
+    }
+
+    function currentWord() {
+      return studyDeck()[currentIndex];
+    }
+
+    function renderCard() {
+      const item = currentWord();
+      const isFrequency = studyMode === "frequency";
+      answerRevealed = false;
+      card.classList.add("answer-hidden");
+      card.classList.toggle("kanji-card", !isFrequency);
+      card.classList.toggle("frequency-card", isFrequency);
+      $("card-main-kanji").textContent = isFrequency ? "" : item.kanji;
+      $("card-chapter").textContent = isFrequency
+        ? `Chapter ${String(item.chapter).padStart(2, "0")}`
+        : `Chapter ${String(item.chapter).padStart(2, "0")}`;
+      $("card-word").textContent = item.word;
+      $("card-reading").textContent = item.reading;
+      $("card-meaning").textContent = item.meaning;
+      $("card-bangla").textContent = item.bangla;
+      $("card-main-kanji-readings").textContent = isFrequency ? "" : item.mainKanjiReadings;
+      $("card-example").textContent = item.exampleSentence;
+      $("card-example-reading").textContent = item.exampleReading;
+      $("card-example-english").textContent = item.exampleEnglish;
+      $("card-example-bangla").textContent = item.exampleBangla;
+      $("card-position").textContent = String(currentIndex + 1);
+      $("counter-total").textContent = `/ ${studyDeck().length}`;
+      $("got-it-button").textContent = learned.has(item.id) ? "Learned ✓" : "Got it ✓";
+      $("card-hint").textContent = isFrequency ? "Meanings are hidden · tap to reveal" : "Tap the card to reveal the answer";
+      card.setAttribute("aria-label", isFrequency
+        ? `${item.word}, ${item.reading}. Activate to reveal meanings.`
+        : `${item.word}, with ${item.kanji}. Activate to reveal the answer.`);
+      renderProgress();
+    }
+
+    function toggleAnswer() {
+      answerRevealed = !answerRevealed;
+      card.classList.toggle("answer-hidden", !answerRevealed);
+      $("card-hint").textContent = answerRevealed
+        ? "Tap the card to hide the answer"
+        : studyMode === "frequency" ? "Meanings are hidden · tap to reveal" : "Tap the card to reveal the answer";
+      const item = currentWord();
+      const mainReadings = studyMode === "frequency" ? "" : ` Main kanji readings: ${item.mainKanjiReadings}.`;
+      card.setAttribute("aria-label", answerRevealed
+        ? `${item.word}, ${item.reading}, ${item.meaning}, ${item.bangla}.${mainReadings} Example: ${item.exampleSentence} ${item.exampleReading}. ${item.exampleEnglish}. ${item.exampleBangla}. Activate to hide the answer.`
+        : studyMode === "frequency"
+          ? `${item.word}, ${item.reading}. Activate to reveal meanings.`
+          : `${item.word}, with ${item.kanji}. Activate to reveal the answer.`);
+    }
+
+    function renderProgress() {
+      const deck = studyDeck();
+      const count = deck.filter((item) => learned.has(item.id)).length;
+      const percent = Math.round(count / deck.length * 100);
+      $("learned-count").textContent = String(learned.size);
+      $("progress-fill").style.width = `${percent}%`;
+      document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow", String(percent));
+    }
+
+    function matches(item) {
+      const term = query.trim().toLocaleLowerCase();
+      const inFilter = filter === "all" || (filter === "learned" ? learned.has(item.id) : !learned.has(item.id));
+      const inChapter = chapterFilter === "all" || item.chapter === Number(chapterFilter);
+      const values = studyMode === "frequency"
+        ? [item.word, item.reading, `chapter ${item.chapter}`]
+        : [item.word, item.reading, item.meaning, item.bangla, item.exampleSentence, item.exampleReading, item.exampleEnglish, item.exampleBangla, item.kanji, item.n2Kanji, item.otherKanji, `chapter ${item.chapter}`, String(item.chapter)];
+      const inSearch = !term || values.filter(Boolean).some((value) => value.toLocaleLowerCase().includes(term));
+      return inFilter && inChapter && inSearch;
+    }
+
+    function renderList() {
+      const list = $("word-list");
+      const visible = cards.filter(matches);
+      const isFrequency = studyMode === "frequency";
+      $("study-set-title").textContent = isFrequency ? "N2 vocabulary" : "Vocabulary by kanji";
+      $("list-panel").setAttribute("aria-label", isFrequency ? "N2 vocabulary list" : "JLPT N2 vocabulary by kanji");
+      $("list-title").textContent = isFrequency ? "N2 vocabulary" : "Vocabulary garden";
+      $("list-count").textContent = `${visible.length} words`;
+      $("search-input").placeholder = isFrequency ? "Search word or reading…" : "Search words, kanji, or meanings…";
+      if (!visible.length) {
+        list.innerHTML = '<div class="empty-state">No words found. Try another search.</div>';
+        return;
+      }
+      list.innerHTML = visible.map((item) => `
+        <button class="word-row ${isFrequency ? "frequency-row" : ""}" type="button" role="listitem" data-card-id="${item.id}" aria-label="Study ${item.word}, ${item.reading}${isFrequency ? "" : `, ${item.meaning}`}">
+          <span class="word-glyph" lang="ja">${item.word}</span>
+          <span class="word-detail">
+            <span class="word-reading" lang="ja">${item.reading}</span>
+            <span class="word-meaning">${isFrequency ? `Chapter ${String(item.chapter).padStart(2, "0")}` : `${item.meaning} · <span lang="bn">${item.bangla}</span>`}</span>
+          </span>
+          ${isFrequency ? "" : `<span class="word-main-kanji" lang="ja" aria-label="Main kanji ${item.kanji}">${item.kanji}</span>`}
+          <span class="learned-check" aria-label="${learned.has(item.id) ? "Learned" : "Not learned"}">${learned.has(item.id) ? "✓" : ""}</span>
+        </button>
+      `).join("");
+    }
+
+    function shuffle(items) {
+      const shuffled = [...items];
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function resetExam() {
+      examQuestions = [];
+      examQuestionIndex = 0;
+      examScore = 0;
+      examAnswered = false;
+      examComplete = false;
+    }
+
+    function containsKanji(word) {
+      return /\p{Script=Han}/u.test(word);
+    }
+
+    function renderExam() {
+      const content = $("chapter-exam-content");
+      const description = $("exam-description");
+      const chapterCount = $("exam-chapter-count");
+      if (chapterFilter === "all") {
+        chapterCount.textContent = "Select a chapter";
+        description.textContent = "Choose a chapter to take its exam. Kana-only words are excluded; the remaining words appear once in shuffled order.";
+        content.replaceChildren();
+        return;
+      }
+
+      const chapter = Number(chapterFilter);
+      const kanjiWords = cards.filter((item) => containsKanji(item.word));
+      const chapterItems = kanjiWords.filter((item) => item.chapter === chapter);
+      chapterCount.textContent = `${chapterItems.length} kanji words`;
+      description.textContent = "Identify each kanji word's Japanese reading. Kana-only words are left out; questions are shuffled.";
+
+      if (!chapterItems.length) {
+        content.replaceChildren();
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "exam-description";
+        emptyMessage.textContent = "This chapter has no words containing kanji to quiz.";
+        content.append(emptyMessage);
+        return;
+      }
+
+      if (!examQuestions.length) {
+        content.replaceChildren();
+        const startButton = document.createElement("button");
+        startButton.className = "btn btn-primary exam-start";
+        startButton.type = "button";
+        startButton.textContent = `Start Chapter ${String(chapter).padStart(2, "0")} exam`;
+        startButton.addEventListener("click", () => {
+          examQuestions = shuffle(chapterItems);
+          examQuestionIndex = 0;
+          examScore = 0;
+          examAnswered = false;
+          examComplete = false;
+          renderExam();
+        });
+        content.append(startButton);
+        return;
+      }
+
+      if (examComplete) {
+        content.replaceChildren();
+        const result = document.createElement("div");
+        result.className = "exam-result";
+        const score = document.createElement("p");
+        score.className = "exam-score";
+        score.textContent = `${examScore} / ${examQuestions.length}`;
+        const resultCopy = document.createElement("p");
+        resultCopy.className = "exam-result-copy";
+        resultCopy.textContent = "correct answers";
+        const retryButton = document.createElement("button");
+        retryButton.className = "btn btn-primary";
+        retryButton.type = "button";
+        retryButton.textContent = "Retake shuffled exam";
+        retryButton.addEventListener("click", () => {
+          resetExam();
+          renderExam();
+        });
+        result.append(score, resultCopy, retryButton);
+        content.append(result);
+        return;
+      }
+
+      const question = examQuestions[examQuestionIndex];
+      content.replaceChildren();
+      const questionCard = document.createElement("div");
+      questionCard.className = "exam-question";
+      const questionNumber = document.createElement("p");
+      questionNumber.className = "exam-question-number";
+      questionNumber.textContent = `Question ${examQuestionIndex + 1} of ${examQuestions.length}`;
+      const word = document.createElement("p");
+      word.className = "exam-word";
+      word.lang = "ja";
+      word.textContent = question.word;
+      const prompt = document.createElement("p");
+      prompt.className = "exam-prompt";
+      prompt.textContent = "Choose the correct Japanese reading";
+      questionCard.append(questionNumber, word, prompt);
+
+      const options = shuffle([
+        question,
+        ...shuffle(kanjiWords.filter((item) =>
+          item.id !== question.id
+          && item.reading !== question.reading
+        )).slice(0, 3)
+      ]);
+      const optionList = document.createElement("div");
+      optionList.className = "exam-options";
+      options.forEach((option) => {
+        const button = document.createElement("button");
+        button.className = "exam-option";
+        button.type = "button";
+        button.dataset.answerId = option.id;
+        const answer = document.createElement("span");
+        answer.className = "exam-option-reading";
+        answer.textContent = option.reading;
+        button.append(answer);
+        button.addEventListener("click", () => {
+          if (examAnswered) return;
+          examAnswered = true;
+          const correct = option.id === question.id;
+          if (correct) examScore += 1;
+          optionList.querySelectorAll(".exam-option").forEach((choice) => {
+            choice.disabled = true;
+            if (choice.dataset.answerId === question.id) choice.classList.add("correct");
+          });
+          if (!correct) button.classList.add("incorrect");
+          feedback.textContent = correct
+            ? "Correct!"
+            : `Not quite. The reading is ${question.reading}`;
+          feedback.classList.toggle("incorrect", !correct);
+          nextButton.disabled = false;
+        });
+        optionList.append(button);
+      });
+
+      const feedback = document.createElement("p");
+      feedback.className = "exam-feedback";
+      feedback.setAttribute("role", "status");
+      const actions = document.createElement("div");
+      actions.className = "exam-actions";
+      const exitButton = document.createElement("button");
+      exitButton.className = "btn btn-quiet";
+      exitButton.type = "button";
+      exitButton.textContent = "End exam";
+      exitButton.addEventListener("click", () => {
+        resetExam();
+        renderExam();
+      });
+      const nextButton = document.createElement("button");
+      nextButton.className = "btn btn-primary";
+      nextButton.type = "button";
+      nextButton.textContent = examQuestionIndex === examQuestions.length - 1 ? "See results" : "Next word";
+      nextButton.disabled = true;
+      nextButton.addEventListener("click", () => {
+        if (!examAnswered) return;
+        if (examQuestionIndex === examQuestions.length - 1) {
+          examComplete = true;
+        } else {
+          examQuestionIndex += 1;
+          examAnswered = false;
+        }
+        renderExam();
+      });
+      actions.append(exitButton, nextButton);
+      content.append(questionCard, optionList, feedback, actions);
+    }
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function moveCard(direction) {
+      const length = studyDeck().length;
+      currentIndex = (currentIndex + direction + length) % length;
+      renderCard();
+    }
+
+    function saveLearned() {
+      try {
+        localStorage.setItem(studyMode === "frequency" ? frequencyStorageKey : kanjiStorageKey, JSON.stringify([...learned]));
+      } catch (error) {
+        console.warn("Could not save study progress.", error);
+        showToast("Progress couldn't be saved on this device");
+      }
+    }
+
+    function toggleLearned() {
+      const item = currentWord();
+      if (learned.has(item.id)) {
+        learned.delete(item.id);
+        showToast("Moved back to your study list");
+      } else {
+        learned.add(item.id);
+        showToast("Added to your learned words");
+      }
+      saveLearned();
+      renderCard();
+      renderList();
+    }
+
+    function speakWord(event) {
+      if (event) event.stopPropagation();
+      if (!("speechSynthesis" in window)) {
+        showToast("Audio pronunciation isn't available in this browser");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(currentWord().word);
+      utterance.lang = "ja-JP";
+      utterance.rate = 0.85;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function populateChapterOptions() {
+      const select = $("chapter-select");
+      select.innerHTML = '<option value="all">All chapters</option>';
+      const chapters = [...new Set(cards.map((item) => item.chapter))].sort((a, b) => a - b);
+      chapters.forEach((chapter) => {
+        const option = document.createElement("option");
+        const chapterItems = cards.filter((item) => item.chapter === chapter);
+        const chapterInfo = studyMode === "frequency"
+          ? `${chapterItems.length} words`
+          : `kanji ${(chapter - 1) * 25 + 1}–${chapter * 25}`;
+        option.value = String(chapter);
+        option.textContent = studyMode === "frequency"
+          ? `Chapter ${String(chapter).padStart(2, "0")} · ${chapterInfo}`
+          : `Chapter ${String(chapter).padStart(2, "0")} · ${chapterInfo} · ${chapterItems.length} words`;
+        select.append(option);
+      });
+    }
+    populateChapterOptions();
+
+    document.querySelectorAll(".deck-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        studyMode = tab.dataset.deck;
+        cards = studyMode === "frequency" ? frequencyCards : kanjiCards;
+        learned = learnedSets[studyMode];
+        currentIndex = 0;
+        filter = "all";
+        query = "";
+        chapterFilter = "all";
+        resetExam();
+        $("search-input").value = "";
+        $("chapter-select").value = "all";
+        $("chapter-picker").hidden = false;
+        populateChapterOptions();
+        document.querySelectorAll(".deck-tab").forEach((other) => {
+          const active = other === tab;
+          other.classList.toggle("active", active);
+          other.setAttribute("aria-selected", String(active));
+        });
+        document.querySelectorAll(".tabs .tab").forEach((other, index) => {
+          const active = index === 0;
+          other.classList.toggle("active", active);
+          other.setAttribute("aria-selected", String(active));
+        });
+        renderCard();
+        renderList();
+        renderExam();
+      });
+    });
+
+    $("chapter-select").addEventListener("change", (event) => {
+      chapterFilter = event.target.value;
+      currentIndex = 0;
+      resetExam();
+      renderCard();
+      renderList();
+      renderExam();
+    });
+
+    $("previous-button").addEventListener("click", () => moveCard(-1));
+    $("next-button").addEventListener("click", () => moveCard(1));
+    $("got-it-button").addEventListener("click", toggleLearned);
+    $("speak-button").addEventListener("click", speakWord);
+    card.addEventListener("click", toggleAnswer);
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleAnswer();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if ((event.target instanceof HTMLElement && event.target.closest("input, select, textarea, button"))
+        || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === "ArrowLeft") moveCard(-1);
+      if (event.key === "ArrowRight") moveCard(1);
+      if (event.key === " ") {
+        event.preventDefault();
+        toggleAnswer();
+      }
+    });
+    $("search-input").addEventListener("input", (event) => {
+      query = event.target.value;
+      renderList();
+    });
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        filter = tab.dataset.filter;
+        document.querySelectorAll(".tab").forEach((other) => {
+          const active = other === tab;
+          other.classList.toggle("active", active);
+          other.setAttribute("aria-selected", String(active));
+        });
+        renderList();
+      });
+    });
+    $("word-list").addEventListener("click", (event) => {
+      const row = event.target.closest("[data-card-id]");
+      if (!row) return;
+      currentIndex = studyDeck().findIndex((item) => item.id === row.dataset.cardId);
+      renderCard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderCard();
+    renderList();
+    renderExam();
+  </script>
+</body>
+</html>

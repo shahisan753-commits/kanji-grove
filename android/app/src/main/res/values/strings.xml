@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">| প্রশ্ন | উত্তর ||---|---|| App name | Kanji Grove || App ID | com.shahi.kanjigrove || Web asset directory | www |</string>
+    <string name="title_activity_main">| প্রশ্ন | উত্তর ||---|---|| App name | Kanji Grove || App ID | com.shahi.kanjigrove || Web asset directory | www |</string>
+    <string name="package_name">com.shahi.kanjigrove</string>
+    <string name="custom_url_scheme">com.shahi.kanjigrove</string>
+</resources>
