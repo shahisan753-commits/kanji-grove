@@ -136,6 +136,7 @@
         radial-gradient(ellipse at 50% 43%, rgba(233,241,231,.78), transparent 49%),
         #fbfcf8;
       cursor: pointer;
+      touch-action: pan-y;
       text-align: center;
       transition: background .2s ease, transform .2s ease;
     }
@@ -165,11 +166,6 @@
     .corner-kanji {
       font: 20px/1 var(--jp);
       font-weight: 600;
-    }
-    .card-chapter {
-      font: 700 9px/1 var(--sans);
-      letter-spacing: .5px;
-      text-transform: uppercase;
     }
     .speaker {
       position: absolute;
@@ -242,6 +238,8 @@
     .btn-quiet { color: #686e64; }
     .control-hint { color: #a0a297; font-size: 10px; }
     .control-hint kbd { padding: 2px 5px; border: 1px solid #e8e8e0; border-radius: 4px; background: #fafaf7; font: 10px var(--sans); }
+    .fullscreen-toggle, .exit-fullscreen-button { display: none; }
+    .restart-chapter-button[hidden] { display: none; }
     .chapter-exam { margin-top: 25px; padding: 20px; border: 1px solid #e8eee5; border-radius: 12px; background: #fafbf7; }
     .exam-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .exam-kicker { margin: 0 0 3px; color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
@@ -389,11 +387,51 @@
       .flashcard { min-height: 315px; padding: 26px 15px; }
       .kanji { font-size: clamp(42px, 14vw, 64px); letter-spacing: 2px; }
       .card-controls { align-items: flex-start; gap: 12px; flex-direction: column-reverse; }
-      .button-group { width: 100%; }
+      .button-group { width: 100%; flex-wrap: wrap; }
       .button-group .btn { flex: 1; }
       .control-hint { align-self: flex-end; }
       .list-panel { padding: 19px 15px 15px; }
       .streak-pill { padding: 7px 10px; font-size: 11px; }
+    }
+    body.android-device .fullscreen-toggle { display: inline-flex; }
+    body.immersive-study {
+      height: 100vh;
+      overflow: hidden;
+    }
+    body.immersive-study .app {
+      width: 100%;
+      max-width: none;
+      height: 100vh;
+      min-height: 100vh;
+    }
+    body.immersive-study .topbar,
+    body.immersive-study .intro,
+    body.immersive-study .deck-switch,
+    body.immersive-study .list-panel,
+    body.immersive-study .chapter-exam { display: none; }
+    body.immersive-study main { height: 100%; min-height: 0; padding: 0; }
+    body.immersive-study .dashboard { display: block; height: 100%; }
+    body.immersive-study .study-panel {
+      display: flex;
+      height: 100%;
+      min-height: 0;
+      flex-direction: column;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.immersive-study .panel-head { flex: 0 0 auto; gap: 12px; }
+    body.immersive-study .exit-fullscreen-button { display: inline-flex; }
+    body.immersive-study .progress-track { flex: 0 0 4px; }
+    body.immersive-study .flashcard { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    body.immersive-study .card-controls { flex: 0 0 auto; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+    body.immersive-study .button-group { flex-wrap: wrap; }
+    body.immersive-study .control-hint { margin-left: auto; }
+    body.immersive-study .fullscreen-toggle { display: none; }
+    @supports (height: 100dvh) {
+      body.immersive-study { height: 100dvh; }
+      body.immersive-study .app { height: 100dvh; min-height: 100dvh; }
     }
   </style>
 </head>
@@ -425,6 +463,7 @@
       <div class="dashboard">
         <section class="study-panel" aria-label="JLPT N2 vocabulary flashcards">
           <div class="panel-head">
+            <button class="btn btn-quiet exit-fullscreen-button" id="exit-fullscreen-button" type="button" hidden>← Back</button>
             <span class="section-label" id="study-set-title">Vocabulary by kanji</span>
             <span class="counter"><strong id="card-position">1</strong> <span id="counter-total">/ 464</span></span>
           </div>
@@ -435,7 +474,6 @@
           <div class="flashcard kanji-card answer-hidden" id="flashcard" role="button" tabindex="0" aria-label="Flashcard. Activate to reveal the answer.">
             <span class="card-tag" id="card-tag">
               <span class="corner-kanji" id="card-main-kanji" lang="ja">党</span>
-              <span class="card-chapter" id="card-chapter">Chapter 01</span>
             </span>
             <button class="speaker" id="speak-button" type="button" aria-label="Hear Japanese word" title="Hear pronunciation">◖))</button>
             <p class="kanji" id="card-word" lang="ja">政党</p>
@@ -455,11 +493,11 @@
 
           <div class="card-controls">
             <div class="button-group">
-              <button class="btn btn-quiet" id="previous-button" type="button" aria-label="Previous card">← Previous</button>
+              <button class="btn btn-quiet fullscreen-toggle" id="open-fullscreen-button" type="button">Open full screen</button>
+              <button class="btn btn-quiet restart-chapter-button" id="restart-chapter-button" type="button" hidden>Restart chapter</button>
               <button class="btn btn-primary" id="got-it-button" type="button">Got it ✓</button>
-              <button class="btn btn-quiet" id="next-button" type="button">Next →</button>
             </div>
-            <span class="control-hint"><kbd>←</kbd> <kbd>→</kbd> navigate&nbsp; · &nbsp;<kbd>Space</kbd> reveal</span>
+            <span class="control-hint">Swipe or <kbd>←</kbd> <kbd>→</kbd> to navigate&nbsp; · &nbsp;<kbd>Space</kbd> reveal</span>
           </div>
 
           <section class="chapter-exam" aria-labelledby="exam-title">
@@ -552,6 +590,7 @@
     let cards = kanjiCards;
     let learned = learnedSets.kanji;
     let currentIndex = 0;
+    let chapterSessionCards = null;
     let filter = "all";
     let query = "";
     let chapterFilter = "all";
@@ -562,13 +601,24 @@
     let examAnswered = false;
     let examComplete = false;
     let toastTimer;
+    let swipeStart = null;
+    let suppressCardClick = false;
     const $ = (id) => document.getElementById(id);
     const card = $("flashcard");
+    document.body.classList.toggle("android-device", /Android/i.test(navigator.userAgent));
 
     function studyDeck() {
       return chapterFilter === "all"
         ? cards
-        : cards.filter((item) => item.chapter === Number(chapterFilter));
+        : chapterSessionCards || cards.filter((item) => item.chapter === Number(chapterFilter));
+    }
+
+    function startChapterSession() {
+      chapterSessionCards = chapterFilter === "all"
+        ? null
+        : shuffle(cards.filter((item) => item.chapter === Number(chapterFilter)));
+      currentIndex = 0;
+      $("restart-chapter-button").hidden = chapterFilter === "all";
     }
 
     function currentWord() {
@@ -583,9 +633,6 @@
       card.classList.toggle("kanji-card", !isFrequency);
       card.classList.toggle("frequency-card", isFrequency);
       $("card-main-kanji").textContent = isFrequency ? "" : item.kanji;
-      $("card-chapter").textContent = isFrequency
-        ? `Chapter ${String(item.chapter).padStart(2, "0")}`
-        : `Chapter ${String(item.chapter).padStart(2, "0")}`;
       $("card-word").textContent = item.word;
       $("card-reading").textContent = item.reading;
       $("card-meaning").textContent = item.meaning;
@@ -914,9 +961,11 @@
         cards = studyMode === "frequency" ? frequencyCards : kanjiCards;
         learned = learnedSets[studyMode];
         currentIndex = 0;
+        chapterSessionCards = null;
         filter = "all";
         query = "";
         chapterFilter = "all";
+        $("restart-chapter-button").hidden = true;
         resetExam();
         $("search-input").value = "";
         $("chapter-select").value = "all";
@@ -940,18 +989,54 @@
 
     $("chapter-select").addEventListener("change", (event) => {
       chapterFilter = event.target.value;
-      currentIndex = 0;
+      startChapterSession();
       resetExam();
       renderCard();
       renderList();
       renderExam();
     });
 
-    $("previous-button").addEventListener("click", () => moveCard(-1));
-    $("next-button").addEventListener("click", () => moveCard(1));
+    $("open-fullscreen-button").addEventListener("click", () => {
+      document.body.classList.add("immersive-study");
+      $("exit-fullscreen-button").hidden = false;
+      $("exit-fullscreen-button").focus();
+    });
+    $("exit-fullscreen-button").addEventListener("click", () => {
+      document.body.classList.remove("immersive-study");
+      $("exit-fullscreen-button").hidden = true;
+      $("open-fullscreen-button").focus();
+    });
+    $("restart-chapter-button").addEventListener("click", () => {
+      if (chapterFilter === "all") return;
+      startChapterSession();
+      renderCard();
+      renderList();
+    });
     $("got-it-button").addEventListener("click", toggleLearned);
     $("speak-button").addEventListener("click", speakWord);
-    card.addEventListener("click", toggleAnswer);
+    card.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0
+        || (event.target instanceof Element && event.target.closest("button"))) return;
+      swipeStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+    });
+    document.addEventListener("pointerup", (event) => {
+      if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
+      const deltaX = event.clientX - swipeStart.x;
+      const deltaY = event.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(deltaX) < 45 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+      suppressCardClick = true;
+      setTimeout(() => { suppressCardClick = false; }, 0);
+      moveCard(deltaX < 0 ? 1 : -1);
+    });
+    document.addEventListener("pointercancel", () => { swipeStart = null; });
+    card.addEventListener("click", () => {
+      if (suppressCardClick) {
+        suppressCardClick = false;
+        return;
+      }
+      toggleAnswer();
+    });
     card.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
